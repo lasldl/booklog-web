@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import ShelfPage from './pages/ShelfPage.jsx';
+import BookDetailPage from './pages/BookDetailPage.jsx';
 
 export default function App() {
     return (
@@ -16,7 +17,7 @@ export default function App() {
                 <Route path="login" element={<LoginPage />} />
                 <Route path="signup" element={<SignupPage />} />
                 <Route path="groups" element={<ComingSoon title="독서모임" />} />
-                <Route path="books/:bookId" element={<ComingSoon title="책 상세" />} />
+                <Route path="books/:bookId" element={<BookDetailPage />} />
 
                 <Route element={<RequireAuth />}>
                     <Route path="search" element={<SearchPage />} />
