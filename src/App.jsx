@@ -5,24 +5,27 @@ import RequireAuth from './auth/RequireAuth.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import SearchPage from './pages/SearchPage.jsx';
+import ShelfPage from './pages/ShelfPage.jsx';
 
 export default function App() {
-  return (
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="signup" element={<SignupPage />} />
-          <Route path="groups" element={<ComingSoon title="독서모임" />} />
+    return (
+        <Routes>
+            <Route element={<Layout />}>
+                <Route index element={<HomePage />} />
+                <Route path="login" element={<LoginPage />} />
+                <Route path="signup" element={<SignupPage />} />
+                <Route path="groups" element={<ComingSoon title="독서모임" />} />
+                <Route path="books/:bookId" element={<ComingSoon title="책 상세" />} />
 
-          <Route element={<RequireAuth />}>
-            <Route path="search" element={<ComingSoon title="책 검색" />} />
-            <Route path="shelf" element={<ComingSoon title="내 서재" />} />
-            <Route path="records" element={<ComingSoon title="내 기록" />} />
-          </Route>
+                <Route element={<RequireAuth />}>
+                    <Route path="search" element={<SearchPage />} />
+                    <Route path="shelf" element={<ShelfPage />} />
+                    <Route path="records" element={<ComingSoon title="내 기록" />} />
+                </Route>
 
-          <Route path="*" element={<ComingSoon title="페이지를 찾을 수 없어요" />} />
-        </Route>
-      </Routes>
-  );
+                <Route path="*" element={<ComingSoon title="페이지를 찾을 수 없어요" />} />
+            </Route>
+        </Routes>
+    );
 }
