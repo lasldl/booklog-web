@@ -1,0 +1,45 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { api, clearTokens, hasSession, logoutRequest, setTokens } from '../api/client.js';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+    const [member, setMember] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (!hasSession()) {
+            setLoading(false);
+            return;
+        }
+        api('/api/v1/members/me')
+            .then(setMember)
+            .catch(() => clearTokens())
+            .finally(() => setLoading(false));
+    }, []);
+
+    async function login(loginId, password) {
+        const tokens = await api('/api/v1/auth/login', {
+            method: 'POST',
+            body: { loginId, password },
+            auth: false,
+        });
+        setTokens(tokens);
+        setMember(await api('/api/v1/members/me'));
+    }
+
+    async function logout() {
+        await logoutRequest();
+        setMember(null);
+    }
+
+    return (
+        <AuthContext.Provider value={{ member, loading, login, logout }}>
+            {children}
+        </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    return useContext(AuthContext);
+}
