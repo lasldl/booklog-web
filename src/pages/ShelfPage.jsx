@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import BookCover from '../components/BookCover.jsx';
-import { READING_STATUS, READING_STATUS_OPTIONS } from '../constants/readingStatus.js';
+import { READING_STATUS, READING_STATUS_OPTIONS } from '../constants/readingStatus.jsx';
 
 const TABS = [{ value: '', label: '전체' }, ...READING_STATUS_OPTIONS];
 

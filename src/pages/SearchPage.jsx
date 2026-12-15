@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import BookCover from '../components/BookCover.jsx';
-import { READING_STATUS_OPTIONS } from '../constants/readingStatus.js';
+import { READING_STATUS_OPTIONS } from '../constants/readingStatus.jsx';
 
 const PAGE_SIZE = 10;
 
