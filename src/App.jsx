@@ -8,6 +8,7 @@ import SignupPage from './pages/SignupPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import ShelfPage from './pages/ShelfPage.jsx';
 import BookDetailPage from './pages/BookDetailPage.jsx';
+import MyRecordsPage from './pages/MyRecordsPage.jsx';
 
 export default function App() {
     return (
@@ -22,7 +23,7 @@ export default function App() {
                 <Route element={<RequireAuth />}>
                     <Route path="search" element={<SearchPage />} />
                     <Route path="shelf" element={<ShelfPage />} />
-                    <Route path="records" element={<ComingSoon title="내 기록" />} />
+                    <Route path="records" element={<MyRecordsPage />} />
                 </Route>
 
                 <Route path="*" element={<ComingSoon title="페이지를 찾을 수 없어요" />} />

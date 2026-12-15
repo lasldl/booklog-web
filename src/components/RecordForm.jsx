@@ -4,10 +4,15 @@ import { VISIBILITY_OPTIONS } from '../constants/visibility.jsx';
 
 const MAX_LENGTH = 5000;
 
-export default function RecordForm({ bookId, onCreated }) {
-    const [content, setContent] = useState('');
-    const [rating, setRating] = useState('');
-    const [visibility, setVisibility] = useState('PUBLIC');
+/**
+ * record가 있으면 수정 폼, 없으면 bookId로 새 기록을 만드는 작성 폼이다.
+ */
+export default function RecordForm({ bookId, record, onSaved, onCancel }) {
+    const isEdit = Boolean(record);
+
+    const [content, setContent] = useState(record?.content ?? '');
+    const [rating, setRating] = useState(record?.rating != null ? String(record.rating) : '');
+    const [visibility, setVisibility] = useState(record?.visibility ?? 'PUBLIC');
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
@@ -19,19 +24,23 @@ export default function RecordForm({ bookId, onCreated }) {
         }
         setError('');
         setSubmitting(true);
+
+        const body = {
+            content: content.trim(),
+            rating: rating ? Number(rating) : null,
+            visibility,
+        };
+
         try {
-            const record = await api('/api/v1/records', {
-                method: 'POST',
-                body: {
-                    bookId,
-                    content: content.trim(),
-                    rating: rating ? Number(rating) : null,
-                    visibility,
-                },
-            });
-            setContent('');
-            setRating('');
-            onCreated(record);
+            const saved = isEdit
+                ? await api(`/api/v1/records/${record.id}`, { method: 'PATCH', body })
+                : await api('/api/v1/records', { method: 'POST', body: { ...body, bookId } });
+
+            if (!isEdit) {
+                setContent('');
+                setRating('');
+            }
+            onSaved(saved);
         } catch (e) {
             setError(e.message);
         } finally {
@@ -70,9 +79,17 @@ export default function RecordForm({ bookId, onCreated }) {
             </div>
 
             {error && <p className="error">{error}</p>}
-            <button type="submit" className="button" disabled={submitting}>
-                {submitting ? '저장 중...' : '기록 남기기'}
-            </button>
+            <div className="form-buttons">
+                {onCancel && (
+                    <button type="button" className="button secondary" onClick={onCancel}
+                            disabled={submitting}>
+                        취소
+                    </button>
+                )}
+                <button type="submit" className="button" disabled={submitting}>
+                    {submitting ? '저장 중...' : isEdit ? '수정 완료' : '기록 남기기'}
+                </button>
+            </div>
         </form>
     );
 }

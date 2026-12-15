@@ -148,7 +148,7 @@ function BookDetail({ bookId }) {
                     이 책에 기록을 남길 수 있어요.
                 </p>
             ) : onShelf ? (
-                <RecordForm bookId={book.id} onCreated={handleCreated} />
+                <RecordForm bookId={book.id} onSaved={handleCreated} />
             ) : (
                 <p className="notice">
                     서재에 담은 책에만 기록을 남길 수 있어요.{' '}
