@@ -9,6 +9,8 @@ import SearchPage from './pages/SearchPage.jsx';
 import ShelfPage from './pages/ShelfPage.jsx';
 import BookDetailPage from './pages/BookDetailPage.jsx';
 import MyRecordsPage from './pages/MyRecordsPage.jsx';
+import GroupsPage from './pages/GroupsPage.jsx';
+import CreateGroupPage from './pages/CreateGroupPage.jsx';
 
 export default function App() {
     return (
@@ -17,13 +19,15 @@ export default function App() {
                 <Route index element={<HomePage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="signup" element={<SignupPage />} />
-                <Route path="groups" element={<ComingSoon title="독서모임" />} />
                 <Route path="books/:bookId" element={<BookDetailPage />} />
+                <Route path="groups" element={<GroupsPage />} />
+                <Route path="groups/:groupId" element={<ComingSoon title="모임 상세" />} />
 
                 <Route element={<RequireAuth />}>
                     <Route path="search" element={<SearchPage />} />
                     <Route path="shelf" element={<ShelfPage />} />
                     <Route path="records" element={<MyRecordsPage />} />
+                    <Route path="groups/new" element={<CreateGroupPage />} />
                 </Route>
 
                 <Route path="*" element={<ComingSoon title="페이지를 찾을 수 없어요" />} />
