@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import BookCover from '../components/BookCover.jsx';
@@ -12,10 +12,11 @@ export default function GroupDetailPage() {
 
 function GroupDetail({ groupId }) {
     const { member, loading: authLoading } = useAuth();
+    const navigate = useNavigate();
 
     const [group, setGroup] = useState(null);
     const [groupError, setGroupError] = useState('');
-    // undefined: 아직 모름, null: 신청한 적 없음, 객체: { group, leader, myStatus }
+    // undefined: 아직 모름, null: 신청 기록 없음, 객체: { group, leader, myStatus }
     const [mine, setMine] = useState(undefined);
     const [acting, setActing] = useState(false);
     const [message, setMessage] = useState('');
@@ -88,11 +89,36 @@ function GroupDetail({ groupId }) {
         });
     }
 
+    function leave() {
+        if (!window.confirm('모임에서 나갈까요? 나중에 모집 중일 때 다시 신청할 수 있어요.')) return;
+        return run(async () => {
+            await api(`/api/v1/groups/${groupId}/members/me`, { method: 'DELETE' });
+            setMine((prev) => ({ ...prev, myStatus: 'LEFT' }));
+            await refreshGroup();
+            setNotice('모임에서 나왔어요.');
+        });
+    }
+
     function close() {
-        if (!window.confirm('모집을 마감할까요? 마감하면 다시 열 수 없어요.')) return;
+        if (!window.confirm('모집을 마감할까요?')) return;
         return run(async () => {
             setGroup(await api(`/api/v1/groups/${groupId}/close`, { method: 'PATCH' }));
             setNotice('모집을 마감했어요.');
+        });
+    }
+
+    function reopen() {
+        return run(async () => {
+            setGroup(await api(`/api/v1/groups/${groupId}/reopen`, { method: 'PATCH' }));
+            setNotice('모집을 다시 열었어요.');
+        });
+    }
+
+    function dissolve() {
+        if (!window.confirm('모임을 해산할까요? 모임과 신청 기록이 모두 삭제되고 되돌릴 수 없어요.')) return;
+        return run(async () => {
+            await api(`/api/v1/groups/${groupId}`, { method: 'DELETE' });
+            navigate('/groups', { replace: true });
         });
     }
 
@@ -109,6 +135,7 @@ function GroupDetail({ groupId }) {
     }
 
     const recruiting = group.status === 'RECRUITING';
+    const hasRoom = group.currentCount < group.capacity;
     const isLeader = Boolean(member && mine?.leader);
 
     function renderMyAction() {
@@ -122,6 +149,7 @@ function GroupDetail({ groupId }) {
             );
         }
         if (mine === undefined) return null;
+
         if (mine?.leader) {
             return (
                 <div className="group-actions">
@@ -131,9 +159,18 @@ function GroupDetail({ groupId }) {
                             모집 마감
                         </button>
                     )}
+                    {!recruiting && hasRoom && (
+                        <button type="button" className="button secondary" disabled={acting} onClick={reopen}>
+                            모집 다시 열기
+                        </button>
+                    )}
+                    <button type="button" className="link-button danger" disabled={acting} onClick={dissolve}>
+                        모임 해산
+                    </button>
                 </div>
             );
         }
+
         if (!mine) {
             return recruiting ? (
                 <div className="group-actions">
@@ -145,23 +182,53 @@ function GroupDetail({ groupId }) {
                 <p className="muted">모집이 마감된 모임이에요.</p>
             );
         }
-        if (mine.myStatus === 'PENDING') {
-            return (
-                <div className="group-actions">
-                    <span className="badge">신청 대기 중</span>
-                    <button type="button" className="link-button danger" disabled={acting} onClick={cancel}>
-                        신청 취소
-                    </button>
-                </div>
-            );
+
+        switch (mine.myStatus) {
+            case 'PENDING':
+                return (
+                    <div className="group-actions">
+                        <span className="badge">신청 대기 중</span>
+                        <button type="button" className="link-button danger" disabled={acting} onClick={cancel}>
+                            신청 취소
+                        </button>
+                    </div>
+                );
+            case 'APPROVED':
+                return (
+                    <div className="group-actions">
+                        <span className="badge">참여 중</span>
+                        <button type="button" className="link-button danger" disabled={acting} onClick={leave}>
+                            모임 나가기
+                        </button>
+                    </div>
+                );
+            case 'LEFT':
+                return (
+                    <div className="group-actions">
+                        <span className="badge closed">탈퇴함</span>
+                        {recruiting ? (
+                            <button type="button" className="button" disabled={acting} onClick={apply}>
+                                다시 신청
+                            </button>
+                        ) : (
+                            <span className="muted small">모집이 다시 열리면 신청할 수 있어요.</span>
+                        )}
+                    </div>
+                );
+            case 'KICKED':
+                return (
+                    <div className="group-actions">
+                        <span className="badge closed">내보내짐</span>
+                        <span className="muted small">모임장이 내보낸 모임에는 다시 신청할 수 없어요.</span>
+                    </div>
+                );
+            default:
+                return (
+                    <div className="group-actions">
+                        <span className="badge closed">{APPLICATION_STATUS[mine.myStatus]}</span>
+                    </div>
+                );
         }
-        return (
-            <div className="group-actions">
-                <span className={mine.myStatus === 'REJECTED' ? 'badge closed' : 'badge'}>
-                    {APPLICATION_STATUS[mine.myStatus]}
-                </span>
-            </div>
-        );
     }
 
     return (
@@ -187,12 +254,12 @@ function GroupDetail({ groupId }) {
             {notice && <p className="notice">{notice}</p>}
             {message && <p className="error">{message}</p>}
 
-            {isLeader && <ApplicationPanel groupId={groupId} onApproved={refreshGroup} />}
+            {isLeader && <ApplicationPanel groupId={groupId} onChanged={refreshGroup} />}
         </section>
     );
 }
 
-function ApplicationPanel({ groupId, onApproved }) {
+function ApplicationPanel({ groupId, onChanged }) {
     const [applications, setApplications] = useState(null);
     const [busyId, setBusyId] = useState(null);
     const [message, setMessage] = useState('');
@@ -212,6 +279,9 @@ function ApplicationPanel({ groupId, onApproved }) {
     }, [groupId]);
 
     async function decide(application, action) {
+        if (action === 'kick' && !window.confirm(`${application.memberNickname}님을 모임에서 내보낼까요? 다시 신청할 수 없게 돼요.`)) {
+            return;
+        }
         setBusyId(application.id);
         setMessage('');
         try {
@@ -220,8 +290,8 @@ function ApplicationPanel({ groupId, onApproved }) {
                 { method: 'POST' },
             );
             setApplications((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-            if (action === 'approve') {
-                await onApproved();
+            if (action !== 'reject') {
+                await onChanged();
             }
         } catch (e) {
             setMessage(e.message);
@@ -234,9 +304,12 @@ function ApplicationPanel({ groupId, onApproved }) {
         return message ? <p className="error">{message}</p> : <p className="muted">신청 목록을 불러오는 중...</p>;
     }
 
+    // 신청 시각 오름차순이고, 모임장 신청은 모임을 만들 때 생기므로 항상 맨 앞이다.
+    const leaderApplicationId = applications[0]?.id;
     const pending = applications.filter((a) => a.status === 'PENDING');
     const approved = applications.filter((a) => a.status === 'APPROVED');
     const rejected = applications.filter((a) => a.status === 'REJECTED');
+    const former = applications.filter((a) => a.status === 'LEFT' || a.status === 'KICKED');
 
     return (
         <>
@@ -270,9 +343,21 @@ function ApplicationPanel({ groupId, onApproved }) {
                 {approved.map((a) => (
                     <li key={a.id} className="application-item">
                         <strong>{a.memberNickname}</strong>
-                        <span className="muted small">
-                            {a.decidedAt ? `${a.decidedAt.slice(0, 10)} 참여` : ''}
-                        </span>
+                        {a.id === leaderApplicationId ? (
+                            <span className="badge">모임장</span>
+                        ) : (
+                            <>
+                                <span className="muted small">
+                                    {a.decidedAt ? `${a.decidedAt.slice(0, 10)} 참여` : ''}
+                                </span>
+                                <span className="application-buttons">
+                                    <button type="button" className="link-button danger" disabled={busyId === a.id}
+                                            onClick={() => decide(a, 'kick')}>
+                                        내보내기
+                                    </button>
+                                </span>
+                            </>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -280,6 +365,11 @@ function ApplicationPanel({ groupId, onApproved }) {
             {rejected.length > 0 && (
                 <p className="muted small">
                     거절한 신청: {rejected.map((a) => a.memberNickname).join(', ')}
+                </p>
+            )}
+            {former.length > 0 && (
+                <p className="muted small">
+                    지난 멤버: {former.map((a) => `${a.memberNickname}(${APPLICATION_STATUS[a.status]})`).join(', ')}
                 </p>
             )}
         </>

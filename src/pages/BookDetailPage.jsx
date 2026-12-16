@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import BookCover from '../components/BookCover.jsx';
+import BookGroups from '../components/BookGroups.jsx';
 import RecordForm from '../components/RecordForm.jsx';
 import RecordItem from '../components/RecordItem.jsx';
 
@@ -140,6 +141,8 @@ function BookDetail({ bookId }) {
                     <span className="muted small">ISBN {book.isbn}</span>
                 </div>
             </div>
+
+            <BookGroups bookId={bookId} canCreate={Boolean(member && onShelf)} />
 
             <h2 className="section-title">기록 남기기</h2>
             {authLoading ? null : !member ? (
