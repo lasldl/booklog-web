@@ -11,6 +11,7 @@ import BookDetailPage from './pages/BookDetailPage.jsx';
 import MyRecordsPage from './pages/MyRecordsPage.jsx';
 import GroupsPage from './pages/GroupsPage.jsx';
 import CreateGroupPage from './pages/CreateGroupPage.jsx';
+import GroupDetailPage from './pages/GroupDetailPage.jsx';
 
 export default function App() {
     return (
@@ -21,7 +22,7 @@ export default function App() {
                 <Route path="signup" element={<SignupPage />} />
                 <Route path="books/:bookId" element={<BookDetailPage />} />
                 <Route path="groups" element={<GroupsPage />} />
-                <Route path="groups/:groupId" element={<ComingSoon title="모임 상세" />} />
+                <Route path="groups/:groupId" element={<GroupDetailPage />} />
 
                 <Route element={<RequireAuth />}>
                     <Route path="search" element={<SearchPage />} />
