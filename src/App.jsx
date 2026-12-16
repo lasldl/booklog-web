@@ -12,6 +12,7 @@ import MyRecordsPage from './pages/MyRecordsPage.jsx';
 import GroupsPage from './pages/GroupsPage.jsx';
 import CreateGroupPage from './pages/CreateGroupPage.jsx';
 import GroupDetailPage from './pages/GroupDetailPage.jsx';
+import PostDetailPage from './pages/PostDetailPage.jsx';
 
 export default function App() {
     return (
@@ -29,6 +30,7 @@ export default function App() {
                     <Route path="shelf" element={<ShelfPage />} />
                     <Route path="records" element={<MyRecordsPage />} />
                     <Route path="groups/new" element={<CreateGroupPage />} />
+                    <Route path="groups/:groupId/posts/:postId" element={<PostDetailPage />} />
                 </Route>
 
                 <Route path="*" element={<ComingSoon title="페이지를 찾을 수 없어요" />} />

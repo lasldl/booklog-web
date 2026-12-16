@@ -4,6 +4,7 @@ import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import BookCover from '../components/BookCover.jsx';
 import { APPLICATION_STATUS, GROUP_STATUS } from '../constants/groupStatus.jsx';
+import GroupBoard from '../components/GroupBoard.jsx';
 
 export default function GroupDetailPage() {
     const { groupId } = useParams();
@@ -137,6 +138,7 @@ function GroupDetail({ groupId }) {
     const recruiting = group.status === 'RECRUITING';
     const hasRoom = group.currentCount < group.capacity;
     const isLeader = Boolean(member && mine?.leader);
+    const canUseBoard = Boolean(member && (mine?.leader || mine?.myStatus === 'APPROVED'));
 
     function renderMyAction() {
         if (authLoading) return null;
@@ -254,6 +256,7 @@ function GroupDetail({ groupId }) {
             {notice && <p className="notice">{notice}</p>}
             {message && <p className="error">{message}</p>}
 
+            {canUseBoard && <GroupBoard groupId={groupId} isLeader={isLeader} />}
             {isLeader && <ApplicationPanel groupId={groupId} onChanged={refreshGroup} />}
         </section>
     );

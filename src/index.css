@@ -408,3 +408,68 @@ a {
   gap: 8px;
   margin-left: auto;
 }
+
+/* ===== 모임 게시판 ===== */
+.post-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.post-item.pinned {
+  border-color: var(--color-primary);
+}
+
+.post-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-count {
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.post-header {
+  margin: 16px 0;
+}
+
+.post-header h1 {
+  margin: 8px 0 4px;
+  font-size: 24px;
+}
+
+.post-content {
+  margin: 0 0 16px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.comment-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.comment-form textarea {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 15px;
+  font-family: inherit;
+}
