@@ -116,20 +116,25 @@ function PostList({ groupId, isLeader, onPinChanged }) {
             <ul className="application-list">
                 {posts.map((post) => (
                     <li key={post.id} className={post.pinned ? 'post-item pinned' : 'post-item'}>
-                        {post.pinned && <span className="badge">공지</span>}
-                        <Link to={`/groups/${groupId}/posts/${post.id}`} className="post-title">
-                            {post.title}
+                        <div className="post-row">
+                            {post.pinned && <span className="badge">공지</span>}
+                            <Link to={`/groups/${groupId}/posts/${post.id}`} className="post-title">
+                                {post.title}
+                            </Link>
+                            {post.commentCount > 0 && <span className="comment-count">[{post.commentCount}]</span>}
+                            <span className="muted small">
+                                {post.authorNickname} · {post.createdAt.slice(0, 10)}
+                            </span>
+                            {isLeader && (
+                                <button type="button" className="link-button small" disabled={busyId === post.id}
+                                        onClick={() => togglePin(post)}>
+                                    {post.pinned ? '고정 해제' : '고정'}
+                                </button>
+                            )}
+                        </div>
+                        <Link to={`/groups/${groupId}/posts/${post.id}`} className="post-preview">
+                            {post.contentPreview}
                         </Link>
-                        {post.commentCount > 0 && <span className="comment-count">[{post.commentCount}]</span>}
-                        <span className="muted small">
-                            {post.authorNickname} · {post.createdAt.slice(0, 10)}
-                        </span>
-                        {isLeader && (
-                            <button type="button" className="link-button small" disabled={busyId === post.id}
-                                    onClick={() => togglePin(post)}>
-                                {post.pinned ? '고정 해제' : '고정'}
-                            </button>
-                        )}
                     </li>
                 ))}
             </ul>
