@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import PostForm from '../components/PostForm.jsx';
+import { POST_CATEGORY } from '../constants/postCategory.jsx';
 
 function formatDateTime(value) {
     return value.slice(0, 16).replace('T', ' ');
@@ -86,13 +87,18 @@ function PostDetail({ groupId, postId }) {
 
             {editing ? (
                 <div className="post-header">
-                    <PostForm groupId={groupId} post={post} onSaved={handleUpdated}
-                              onCancel={() => setEditing(false)} />
+                    <PostForm groupId={groupId} post={post} canWriteNotice={post.canWriteNotice}
+                              onSaved={handleUpdated} onCancel={() => setEditing(false)} />
                 </div>
             ) : (
                 <>
                     <div className="post-header">
-                        {post.pinned && <span className="badge">공지</span>}
+                        <div className="post-row">
+                            {post.pinned && <span className="pin-badge">고정</span>}
+                            <span className={`category-badge category-${post.category}`}>
+                                {POST_CATEGORY[post.category]}
+                            </span>
+                        </div>
                         <h1>{post.title}</h1>
                         <p className="muted small">
                             {post.authorNickname} · {formatDateTime(post.createdAt)}

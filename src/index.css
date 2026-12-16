@@ -491,3 +491,44 @@ a {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.category-field {
+  flex: 0 0 140px;
+}
+
+.category-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-NOTICE {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.category-INTRO {
+  background: #e6fcf5;
+  color: #0ca678;
+}
+
+.category-DISCUSSION {
+  background: #fff4e6;
+  color: #e8590c;
+}
+
+.category-FREE {
+  background: #f1f3f5;
+  color: var(--color-muted);
+}
+
+.pin-badge {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  color: var(--color-primary);
+  font-size: 12px;
+}
