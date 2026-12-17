@@ -124,13 +124,18 @@ function GroupList({ status, bookId }) {
 
 function MyGroupList() {
     const [items, setItems] = useState(null);
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [message, setMessage] = useState('');
 
     useEffect(() => {
         let ignore = false;
-        api('/api/v1/members/me/groups')
-            .then((data) => {
-                if (!ignore) setItems(data);
+        fetchMyGroups(1)
+            .then((result) => {
+                if (ignore) return;
+                setItems(result.content);
+                setHasNext(result.hasNext);
             })
             .catch((e) => {
                 if (!ignore) setMessage(e.message);
@@ -140,17 +145,48 @@ function MyGroupList() {
         };
     }, []);
 
-    if (message) return <p className="error">{message}</p>;
-    if (items === null) return <p className="muted">불러오는 중...</p>;
+    async function loadMore() {
+        setLoadingMore(true);
+        try {
+            const result = await fetchMyGroups(page + 1);
+            setItems((prev) => {
+                const ids = new Set(prev.map((item) => item.group.id));
+                return [...prev, ...result.content.filter((item) => !ids.has(item.group.id))];
+            });
+            setPage(result.page);
+            setHasNext(result.hasNext);
+        } catch (e) {
+            setMessage(e.message);
+        } finally {
+            setLoadingMore(false);
+        }
+    }
+
+    if (items === null) {
+        return message ? <p className="error">{message}</p> : <p className="muted">불러오는 중...</p>;
+    }
     if (items.length === 0) return <p className="muted">아직 참여하거나 신청한 모임이 없어요.</p>;
 
     return (
-        <ul className="book-list">
-            {items.map(({ group, leader, myStatus }) => (
-                <GroupCard key={group.id} group={group}>
-                    <span className="badge">{leader ? '모임장' : APPLICATION_STATUS[myStatus]}</span>
-                </GroupCard>
-            ))}
-        </ul>
+        <>
+            {message && <p className="error">{message}</p>}
+            <ul className="book-list">
+                {items.map(({ group, leader, myStatus }) => (
+                    <GroupCard key={group.id} group={group}>
+                        <span className="badge">{leader ? '모임장' : APPLICATION_STATUS[myStatus]}</span>
+                    </GroupCard>
+                ))}
+            </ul>
+            {hasNext && (
+                <button type="button" className="button secondary" disabled={loadingMore} onClick={loadMore}>
+                    {loadingMore ? '불러오는 중...' : '더 보기'}
+                </button>
+            )}
+        </>
     );
+}
+
+function fetchMyGroups(page) {
+    const params = new URLSearchParams({ page, size: PAGE_SIZE });
+    return api(`/api/v1/members/me/groups?${params}`);
 }

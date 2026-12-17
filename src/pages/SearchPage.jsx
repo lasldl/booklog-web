@@ -16,8 +16,8 @@ export default function SearchPage() {
     const [shelfIsbns, setShelfIsbns] = useState(new Set());
 
     useEffect(() => {
-        api('/api/v1/shelf')
-            .then((items) => setShelfIsbns(new Set(items.map((item) => item.book.isbn))))
+        api('/api/v1/shelf/books')
+            .then((books) => setShelfIsbns(new Set(books.map((book) => book.isbn))))
             .catch(() => {});
     }, []);
 

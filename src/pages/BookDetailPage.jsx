@@ -62,9 +62,9 @@ function BookDetail({ bookId }) {
         if (!member) return;
         let ignore = false;
 
-        api('/api/v1/shelf')
-            .then((items) => {
-                if (!ignore) setOnShelf(items.some((item) => item.book.id === Number(bookId)));
+        api('/api/v1/shelf/books')
+            .then((books) => {
+                if (!ignore) setOnShelf(books.some((book) => book.bookId === Number(bookId)));
             })
             .catch(() => {});
 

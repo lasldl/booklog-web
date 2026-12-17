@@ -16,7 +16,7 @@ export default function CreateGroupPage() {
 
     useEffect(() => {
         let ignore = false;
-        api('/api/v1/shelf')
+        api('/api/v1/shelf/books')
             .then((items) => {
                 if (!ignore) setShelf(items);
             })
@@ -75,8 +75,8 @@ export default function CreateGroupPage() {
                     함께 읽을 책
                     <select value={bookId} onChange={(e) => setBookId(e.target.value)}>
                         <option value="">내 서재에서 고르세요</option>
-                        {shelf.map((item) => (
-                            <option key={item.book.id} value={item.book.id}>{item.book.title}</option>
+                        {shelf.map((book) => (
+                            <option key={book.bookId} value={book.bookId}>{book.title}</option>
                         ))}
                     </select>
                 </label>

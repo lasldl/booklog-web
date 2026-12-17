@@ -40,9 +40,9 @@ function GroupDetail({ groupId }) {
     useEffect(() => {
         if (!member) return;
         let ignore = false;
-        api('/api/v1/members/me/groups')
-            .then((items) => {
-                if (!ignore) setMine(items.find((item) => item.group.id === Number(groupId)) ?? null);
+        api(`/api/v1/groups/${groupId}/membership`)
+            .then((membership) => {
+                if (!ignore) setMine(membership.myStatus ? membership : null);
             })
             .catch(() => {
                 if (!ignore) setMine(null);
