@@ -532,3 +532,35 @@ a {
   color: var(--color-primary);
   font-size: 12px;
 }
+
+/* ===== 좋아요 ===== */
+.record-footer {
+  display: flex;
+  margin-top: 10px;
+}
+
+.like-button {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.like-button.liked {
+  border-color: #ffc9c9;
+  background: #fff5f5;
+  color: #e03131;
+}
+
+.like-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.like-count {
+  color: var(--color-muted);
+  font-size: 13px;
+}

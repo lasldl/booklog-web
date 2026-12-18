@@ -4,7 +4,12 @@ function Stars({ rating }) {
     return <span className="rating">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>;
 }
 
-export default function RecordItem({ record, showBook = false, onEdit, onDelete }) {
+/**
+ * onToggleLike를 넘기면 좋아요 버튼, 안 넘기면 좋아요 수만 보여 준다.
+ */
+export default function RecordItem({
+                                       record, showBook = false, onEdit, onDelete, liked = false, likeBusy = false, onToggleLike,
+                                   }) {
     const edited = record.updatedAt !== record.createdAt;
 
     return (
@@ -34,6 +39,16 @@ export default function RecordItem({ record, showBook = false, onEdit, onDelete 
                 )}
             </div>
             <p className="record-content">{record.content}</p>
+            <div className="record-footer">
+                {onToggleLike ? (
+                    <button type="button" className={liked ? 'like-button liked' : 'like-button'}
+                            aria-pressed={liked} disabled={likeBusy} onClick={onToggleLike}>
+                        {liked ? '♥' : '♡'} {record.likeCount}
+                    </button>
+                ) : (
+                    <span className="like-count">♥ {record.likeCount}</span>
+                )}
+            </div>
         </li>
     );
 }
