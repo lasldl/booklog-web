@@ -18,6 +18,7 @@ export default function Layout() {
                     <NavLink to="/search">책 검색</NavLink>
                     <NavLink to="/shelf">내 서재</NavLink>
                     <NavLink to="/records">내 기록</NavLink>
+                    <NavLink to="/stats">통계</NavLink>
                     <NavLink to="/groups">독서모임</NavLink>
                 </nav>
                 <div className="account">

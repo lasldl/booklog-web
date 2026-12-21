@@ -13,6 +13,7 @@ import GroupsPage from './pages/GroupsPage.jsx';
 import CreateGroupPage from './pages/CreateGroupPage.jsx';
 import GroupDetailPage from './pages/GroupDetailPage.jsx';
 import PostDetailPage from './pages/PostDetailPage.jsx';
+import StatsPage from './pages/StatsPage.jsx';
 
 export default function App() {
     return (
@@ -29,6 +30,7 @@ export default function App() {
                     <Route path="search" element={<SearchPage />} />
                     <Route path="shelf" element={<ShelfPage />} />
                     <Route path="records" element={<MyRecordsPage />} />
+                    <Route path="stats" element={<StatsPage />} />
                     <Route path="groups/new" element={<CreateGroupPage />} />
                     <Route path="groups/:groupId/posts/:postId" element={<PostDetailPage />} />
                 </Route>
