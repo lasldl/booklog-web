@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import BookCover from '../components/BookCover.jsx';
 import { READING_STATUS_OPTIONS } from '../constants/readingStatus.jsx';
@@ -6,6 +7,8 @@ import { READING_STATUS_OPTIONS } from '../constants/readingStatus.jsx';
 const PAGE_SIZE = 10;
 
 export default function SearchPage() {
+    const navigate = useNavigate();
+
     const [query, setQuery] = useState('');
     const [searchedQuery, setSearchedQuery] = useState('');
     const [books, setBooks] = useState([]);
@@ -14,10 +17,11 @@ export default function SearchPage() {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
     const [shelfIsbns, setShelfIsbns] = useState(new Set());
+    const [openingIsbn, setOpeningIsbn] = useState(null);
 
     useEffect(() => {
         api('/api/v1/shelf/books')
-            .then((books) => setShelfIsbns(new Set(books.map((book) => book.isbn))))
+            .then((shelfBooks) => setShelfIsbns(new Set(shelfBooks.map((book) => book.isbn))))
             .catch(() => {});
     }, []);
 
@@ -59,6 +63,18 @@ export default function SearchPage() {
         }
     }
 
+    async function openDetail(isbn) {
+        setOpeningIsbn(isbn);
+        setMessage('');
+        try {
+            const book = await api('/api/v1/books', { method: 'POST', body: { isbn } });
+            navigate(`/books/${book.id}`);
+        } catch (e) {
+            setMessage(e.message);
+            setOpeningIsbn(null);
+        }
+    }
+
     return (
         <section>
             <h1>책 검색</h1>
@@ -78,7 +94,9 @@ export default function SearchPage() {
                 {books.map((book) => (
                     <SearchResultItem key={book.isbn} book={book}
                                       onShelf={shelfIsbns.has(book.isbn)}
-                                      onAdd={addToShelf} />
+                                      opening={openingIsbn === book.isbn}
+                                      onAdd={addToShelf}
+                                      onOpen={openDetail} />
                 ))}
             </ul>
 
@@ -92,7 +110,7 @@ export default function SearchPage() {
     );
 }
 
-function SearchResultItem({ book, onShelf, onAdd }) {
+function SearchResultItem({ book, onShelf, opening, onAdd, onOpen }) {
     const [status, setStatus] = useState('WANT_TO_READ');
     const [adding, setAdding] = useState(false);
 
@@ -106,10 +124,16 @@ function SearchResultItem({ book, onShelf, onAdd }) {
         <li className="book-item">
             <BookCover src={book.thumbnailUrl} title={book.title} />
             <div className="book-info">
-                <strong>{book.title}</strong>
+                <button type="button" className="book-title-button" disabled={opening}
+                        onClick={() => onOpen(book.isbn)}>
+                    {book.title}
+                </button>
                 <span className="muted">
                     {book.authors.join(', ')} · {book.publisher}
                     {book.publishedDate && ` · ${book.publishedDate.slice(0, 4)}`}
+                </span>
+                <span className="muted small">
+                    {opening ? '책 정보를 여는 중...' : '제목을 누르면 다른 사람들의 기록과 모임을 볼 수 있어요'}
                 </span>
             </div>
             <div className="book-actions">
