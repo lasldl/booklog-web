@@ -18,14 +18,27 @@ export function AuthProvider({ children }) {
             .finally(() => setLoading(false));
     }, []);
 
+    async function completeLogin(tokens) {
+        setTokens(tokens);
+        setMember(await api('/api/v1/members/me'));
+    }
+
     async function login(loginId, password) {
         const tokens = await api('/api/v1/auth/login', {
             method: 'POST',
             body: { loginId, password },
             auth: false,
         });
-        setTokens(tokens);
-        setMember(await api('/api/v1/members/me'));
+        await completeLogin(tokens);
+    }
+
+    async function loginWithNaver(code, state) {
+        const tokens = await api('/api/v1/auth/naver/login', {
+            method: 'POST',
+            body: { code, state },
+            auth: false,
+        });
+        await completeLogin(tokens);
     }
 
     async function logout() {
@@ -34,7 +47,7 @@ export function AuthProvider({ children }) {
     }
 
     return (
-        <AuthContext.Provider value={{ member, loading, login, logout }}>
+        <AuthContext.Provider value={{ member, loading, login, loginWithNaver, logout }}>
             {children}
         </AuthContext.Provider>
     );

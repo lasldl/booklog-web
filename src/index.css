@@ -727,3 +727,51 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== 소셜 로그인 ===== */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.naver-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #03c75a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.naver-button:hover {
+  background: #02b351;
+}
+
+.naver-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.naver-mark {
+  font-size: 16px;
+  font-weight: 900;
+}

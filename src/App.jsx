@@ -5,6 +5,7 @@ import RequireAuth from './auth/RequireAuth.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import NaverCallbackPage from './pages/NaverCallbackPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import ShelfPage from './pages/ShelfPage.jsx';
 import BookDetailPage from './pages/BookDetailPage.jsx';
@@ -22,6 +23,7 @@ export default function App() {
                 <Route index element={<HomePage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="signup" element={<SignupPage />} />
+                <Route path="oauth/naver/callback" element={<NaverCallbackPage />} />
                 <Route path="books/:bookId" element={<BookDetailPage />} />
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="groups/:groupId" element={<GroupDetailPage />} />

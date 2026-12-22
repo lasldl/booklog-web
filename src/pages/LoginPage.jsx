@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { startNaverLogin } from '../auth/naver.js';
 
 export default function LoginPage() {
     const { login } = useAuth();
@@ -11,6 +12,7 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const [naverLoading, setNaverLoading] = useState(false);
 
     const signedUp = location.state?.signedUp;
     const from = location.state?.from ?? '/';
@@ -26,6 +28,17 @@ export default function LoginPage() {
             setError(e.message);
         } finally {
             setSubmitting(false);
+        }
+    }
+
+    async function handleNaverLogin() {
+        setError('');
+        setNaverLoading(true);
+        try {
+            await startNaverLogin(from);
+        } catch (e) {
+            setError(e.message);
+            setNaverLoading(false);
         }
     }
 
@@ -48,6 +61,15 @@ export default function LoginPage() {
                     {submitting ? '로그인 중...' : '로그인'}
                 </button>
             </form>
+
+            <div className="divider">또는</div>
+
+            <button type="button" className="naver-button"
+                    onClick={handleNaverLogin} disabled={naverLoading}>
+                <span className="naver-mark">N</span>
+                {naverLoading ? '네이버로 이동 중...' : '네이버로 로그인'}
+            </button>
+
             <p className="muted">
                 계정이 없나요? <Link to="/signup">회원가입</Link>
             </p>
